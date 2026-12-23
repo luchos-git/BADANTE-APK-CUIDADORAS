@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Badante Cuidadoras",
+    "slug": "badante-cuidadoras",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#BFD7E8",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#234F73"
+    },
+    "ios": {
+      "bundleIdentifier": "com.badante.cuidadoras"
+    },
+    "android": {
+      "package": "com.badante.cuidadoras",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#234F73"
+      },
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"],
+      "blockedPermissions": ["android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.FOREGROUND_SERVICE_LOCATION", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"],
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "web": {
+      "favicon": "./assets/icon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      ["expo-sqlite", { "useSQLCipher": true }],
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Se usa solo cuando tocás «Llegué» o «Me voy», para que la agencia sepa que estás en el domicilio.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      ["expo-notifications", { "icon": "./assets/icon.png", "color": "#234F73" }],
+      [
+        "expo-build-properties",
+        { "android": { "enableMinifyInReleaseBuilds": true, "enableShrinkResourcesInReleaseBuilds": true, "usesCleartextTraffic": false } }
+      ],
+      "expo-updates"
+    ]
+  }
+}
