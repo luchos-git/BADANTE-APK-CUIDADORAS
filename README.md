@@ -2,7 +2,7 @@
 
 Explicación del archivo: qué es la app, cómo probarla y cómo sacar la APK.
 
-App para las cuidadoras de la agencia. Ven sus guardias y sus pagos, y anotan la llegada y la salida («Llegué» / «Me voy») con la ubicación de ese momento. Es un proyecto aparte de **Badante Admin** (la app de las directoras) y usa el mismo servidor. Se reparte como APK privada, sin Play Store.
+App para las cuidadoras de la agencia. Ven sus guardias y si están pagadas (qué día, por qué medio y quién pagó), y anotan la llegada y la salida («Llegué» / «Me voy») con la ubicación de ese momento. Es un proyecto aparte de **Badante Admin** (la app de las directoras) y usa el mismo servidor. Se reparte como APK privada, sin Play Store.
 
 ## Cómo funciona
 
@@ -49,9 +49,9 @@ Guardá la firma que crea EAS: si una APK futura se firma con otra, los celulare
 
 ## Falta
 
-1. **Servidor: recibir los fichajes** (ver `texto/RUTA-FICHAJES.md`). Hasta entonces quedan guardados en el celular.
-2. **App de las directoras:** ver quién llegó, a qué hora y dónde.
-3. **Aviso de privacidad:** es un borrador y todavía no nombra la ubicación. Tiene que revisarlo un/a abogado/a antes de usar la app con cuidadoras reales.
+1. **Publicar el servidor nuevo en Render** (fichajes y pago de cada guardia: hechos en `badante-admin`, sin subir). Hasta entonces los fichajes quedan en el celular y el estado del pago no se muestra.
+2. **Publicar la app de las directoras** (Llegadas, quién pagó y comprobantes), después del servidor.
+3. **Texto de bienvenida** (qué hace la app y qué datos junta; está en `backend/services/conector.js`): es un borrador. La agencia lo tiene que hacer revisar antes de usar la app con cuidadoras reales.
 4. **Aviso de APK modificada** (`POST /alerta` con `app-modificada`): necesita la firma definitiva de EAS.
 5. Más adelante: medicación y signos vitales, grupos, traspasos, y que la cuidadora corrija su teléfono.
 

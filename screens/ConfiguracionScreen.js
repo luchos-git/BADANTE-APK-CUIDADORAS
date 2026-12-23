@@ -1,8 +1,9 @@
-// explicación del archivo: tamaño de letra, modo claro u oscuro, datos propios, versión y retiro del consentimiento
+// explicación del archivo: tamaño de letra, modo claro u oscuro, notas de ayuda, datos propios, versión y retiro del consentimiento
 import React, { useState } from 'react';
+import Ayuda from '../components/Ayuda';
 import Pantalla, { textoEstado } from '../components/Pantalla';
 import { Boton, Fila, ModalConfirmar, Tarjeta, Texto, Titulo } from '../components/ui';
-import { MODOS, TAMANIOS, colores, espacio, guardarPreferencias, letra, preferencias } from '../components/tema';
+import { AYUDAS, MODOS, TAMANIOS, colores, espacio, guardarPreferencias, letra, preferencias } from '../components/tema';
 import { useSesion } from '../context/SesionContext';
 import { infoVersion } from '../services/actualizaciones.js';
 
@@ -30,6 +31,8 @@ export default function ConfiguracionScreen({ navigation }) {
         <Texto negrita estilo={{ fontSize: letra(18) }}>Cómo se ve la app</Texto>
         <Opciones titulo="Tamaño de letra" lista={TAMANIOS} elegida={preferencias.tamanio} alElegir={(tamanio) => guardarPreferencias({ tamanio })} />
         <Opciones titulo="Colores" lista={MODOS} elegida={preferencias.modo} alElegir={(modo) => guardarPreferencias({ modo })} />
+        <Opciones titulo="Notas de ayuda en cada pantalla" lista={AYUDAS} elegida={preferencias.ayudas} alElegir={(ayudas) => guardarPreferencias({ ayudas })} />
+        <Ayuda estilo={{ marginBottom: 0 }}>Al cambiar algo, la app se vuelve a abrir sola. No se pierde nada.</Ayuda>
       </Tarjeta>
       <Tarjeta>
         <Texto negrita estilo={{ fontSize: letra(18) }}>Tus datos</Texto>
@@ -41,6 +44,7 @@ export default function ConfiguracionScreen({ navigation }) {
       <Tarjeta>
         <Texto negrita estilo={{ fontSize: letra(18) }}>Privacidad</Texto>
         <Texto>Aceptaste que la agencia use tus datos para organizar las guardias. Lo podés retirar cuando quieras.</Texto>
+        <Ayuda>La ubicación se guarda solo al tocar «Llegué» o «Me voy». En los informes van tus días, horas, pacientes, localidad y pagos, no la ubicación.</Ayuda>
         {sesion.sinEnviar ? <Texto estilo={{ marginTop: 6 }}>Ojo: tenés {sesion.sinEnviar} anotaciones sin enviar.</Texto> : null}
         {error ? <Texto estilo={{ color: colores.rojo, marginTop: 6 }}>{error}</Texto> : null}
         <Boton texto="Retirar mi consentimiento" chico variante="rojo" alTocar={() => setPregunta(true)} estilo={{ marginTop: espacio(12), alignSelf: 'flex-start' }} />

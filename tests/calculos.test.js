@@ -1,7 +1,7 @@
 // Pruebas de fechas, importes y reglas del fichaje.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { dinero, estadoGuardia, guardiaDelMomento, horario, importeDe, queFichar, resumenSemana, semanaDe } from '../services/calculos.js';
+import { avisosDe, dinero, estadoGuardia, guardiaDelMomento, horario, importeDe, pagoDe, pagosPendientes, queFichar, resumenSemana, semanaDe } from '../services/calculos.js';
 
 const g = { id: 'g1', ingreso: '2026-12-25 20:00', salida: '2026-12-26 08:00', estado: 'activa', horas: 12, horas_dobles: 4, valor_hora: 3500 };
 const a = (h, dia = 25) => new Date(2026, 11, dia, h, 0);
@@ -19,6 +19,24 @@ describe('cálculos', () => {
     assert.deepEqual(semanaDe(new Date(2026, 11, 27)), { desde: '2026-12-21', hasta: '2026-12-27' });
     assert.deepEqual(semanaDe(new Date(2026, 11, 28)), { desde: '2026-12-28', hasta: '2027-01-03' });
     assert.deepEqual(resumenSemana([g, { ...g, id: 'g2', ingreso: '2026-12-20 08:00', salida: '2026-12-20 20:00' }], a(12, 27)), { cantidad: 1, horas: 12, importe: 56000 });
+  });
+});
+
+describe('pago de cada guardia', () => {
+  const fin = { ...g, pago: null };
+  it('pendiente al terminar o al marcar «Me voy», y pagado cuando la agencia lo registra', () => {
+    assert.equal(pagoDe(fin, [], a(22)), null);
+    assert.equal(pagoDe(fin, [{ id_guardia: 'g1', tipo: 'salida', estado: 'pendiente' }], a(7, 26)), 'pendiente');
+    assert.equal(pagoDe(fin, [], a(9, 26)), 'pendiente');
+    assert.equal(pagoDe({ ...fin, pago: { fecha: '2026-12-26', medio: 'Efectivo', pagado_por: 'Ana' } }, [], a(9, 26)), 'pagado');
+    assert.equal(pagosPendientes([fin, { ...fin, id: 'g2', pago: { fecha: '2026-12-26' } }], [], a(9, 26)).importe, 56000);
+  });
+  it('con un servidor viejo, que no manda el pago, no dice nada', () => assert.equal(pagoDe(g, [], a(9, 26)), null));
+  it('avisa una hora antes y al terminar, sin nombrar al paciente', () => {
+    const avisos = avisosDe([{ ...g, paciente: 'Rosa' }], a(10));
+    assert.deepEqual(avisos.map((x) => x.date), [a(19), a(8, 26)]);
+    assert.ok(!JSON.stringify(avisos).includes('Rosa'));
+    assert.equal(avisosDe([g], a(22)).length, 1);
   });
 });
 

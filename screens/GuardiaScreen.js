@@ -1,6 +1,7 @@
 // explicación del archivo: detalle de una guardia: horario, dirección con mapa, emergencias, fichaje y lo que se cobra
 import React from 'react';
 import { Linking } from 'react-native';
+import Ayuda from '../components/Ayuda';
 import Pantalla from '../components/Pantalla';
 import { Boton, Tarjeta, Texto, Titulo, Vacio } from '../components/ui';
 import { espacio } from '../components/tema';
@@ -25,11 +26,13 @@ export default function GuardiaScreen({ route }) {
       <TarjetaGuardia guardia={g}>
         <Anotados guardia={g} />
         <Fichar guardia={g} accion={queFichar(g, fichajes, ahora)} />
+        <Ayuda estilo={{ marginBottom: 0 }}>«Llegué» aparece 3 horas antes de empezar. Después de marcarlo, en el mismo lugar aparece «Me voy».</Ayuda>
         {g.direccion ? <Boton texto="Cómo llegar" variante="claro" alTocar={() => abrir(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lugar}, Argentina`)}`)} estilo={{ marginTop: espacio(12) }} /> : null}
       </TarjetaGuardia>
 
       <Tarjeta>
         <Texto negrita>En una emergencia</Texto>
+        <Ayuda>El botón abre el teléfono con el número ya escrito. Después de llamar, avisale a la agencia.</Ayuda>
         {telefono ? (
           <>
             <Texto>{g.emergencia_servicio || 'Servicio de emergencias'}: {g.emergencia_telefono}</Texto>
@@ -49,6 +52,7 @@ export default function GuardiaScreen({ route }) {
           <Texto>Valor de la hora: {dinero(g.valor_hora)}</Texto>
           {Number(g.horas_dobles) ? <Texto>Horas en feriado (valen doble): {horasTexto(g.horas_dobles)}</Texto> : null}
           <Texto>Total de la guardia: {dinero(importeDe(g))}</Texto>
+          <Ayuda estilo={{ marginBottom: 0 }}>Son las horas de la guardia por el valor de la hora. Las horas en feriado se pagan doble.</Ayuda>
         </Tarjeta>
       ) : null}
       <Texto chico>Los datos del paciente son confidenciales: no los compartas.</Texto>

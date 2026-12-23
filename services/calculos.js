@@ -54,6 +54,20 @@ export const estadoGuardia = (g, ahora = new Date()) => {
   return !b || b > ahora ? 'activa' : 'finalizada';
 };
 
+// Pago de una guardia: 'pagado', 'pendiente' (ya terminó y todavía no se registró) o null (no terminó, o el servidor todavía no manda este dato).
+// Cuenta como terminada desde que marcó «Me voy», aunque falten unos minutos para la hora prevista.
+export const pagoDe = (g, fichajes = [], ahora = new Date()) => {
+  if (g.pago === undefined) return null;
+  if (g.pago) return 'pagado';
+  const seFue = g.salida_real || fichajes.some((f) => f.id_guardia === g.id && f.tipo === 'salida' && f.estado !== 'rechazado');
+  return seFue || (g.salida && ['finalizada', 'inconclusa'].includes(estadoGuardia(g, ahora))) ? 'pendiente' : null;
+};
+export const pagosPendientes = (guardias, fichajes, ahora = new Date()) => {
+  const lista = guardias.filter((g) => pagoDe(g, fichajes, ahora) === 'pendiente').sort((a, b) => String(b.ingreso).localeCompare(String(a.ingreso)));
+  return { lista, importe: redondear(lista.reduce((t, g) => t + importeDe(g), 0)) };
+};
+export const textoMedio = (medio) => (medio === 'Transf bancaria' ? 'Transferencia' : medio || '');
+
 // Semana de pago: de lunes a domingo.
 export const semanaDe = (ahora = new Date()) => {
   const lunes = sumarDias(ahora, -((ahora.getDay() + 6) % 7));
@@ -90,4 +104,17 @@ export function guardiaDelMomento(guardias, fichajes, ahora = new Date()) {
     .sort((a, b) => String(a.g.ingreso).localeCompare(String(b.g.ingreso)));
   const elegida = posibles.find((x) => x.accion === 'salida') || posibles[0];
   return elegida ? { guardia: elegida.g, accion: elegida.accion } : null;
+}
+
+// ---------- avisos del celular ----------
+// Qué avisos programar: una hora antes de cada guardia y a la hora en que termina. Sin nombres: se leen con la pantalla bloqueada.
+export function avisosDe(guardias, ahora = new Date(), maximo = 40) {
+  return guardias.filter((g) => g.estado !== 'inconclusa').flatMap((g) => {
+    const a = aFecha(g.ingreso);
+    const b = aFecha(g.salida);
+    return [
+      a && { date: new Date(a.getTime() - HORA), title: `Tenés una guardia a las ${horaDe(a)}`, body: 'Cuando llegues, abrí la app y tocá «Llegué».' },
+      b && { date: b, title: 'Terminó el horario de tu guardia', body: 'Al irte, tocá «Me voy». El pago queda pendiente hasta que la agencia lo registre.' }
+    ];
+  }).filter((x) => x && x.date > ahora).sort((x, y) => x.date - y.date).slice(0, maximo);
 }

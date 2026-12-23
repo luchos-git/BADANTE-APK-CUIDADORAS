@@ -1,10 +1,8 @@
-// explicación del archivo: recordatorio en el celular una hora antes de cada guardia. Los programa el propio celular (no hace falta internet).
+// explicación del archivo: avisos en el celular: una hora antes de cada guardia y cuando termina (con el pago pendiente). Los programa el propio celular (no hace falta internet).
 // El texto no nombra al paciente ni la dirección, porque se puede leer con la pantalla bloqueada.
 import { Platform } from 'react-native';
-import { aFecha, horaDe } from './calculos.js';
+import { avisosDe } from './calculos.js';
 
-const ANTES = 3_600_000;
-const MAXIMO = 20;
 // Se carga recién cuando hace falta: en Expo Go algunas partes de este módulo no están.
 const modulo = () => {
   if (Platform.OS === 'web') return null;
@@ -31,12 +29,8 @@ export const programarRecordatorios = (guardias) => {
     if (!N || !(await N.getPermissionsAsync()).granted) return;
     await prepararCanal(N);
     await N.cancelAllScheduledNotificationsAsync();
-    const proximas = guardias.map((g) => aFecha(g.ingreso)).filter((f) => f && f.getTime() - ANTES > Date.now()).sort((a, b) => a - b).slice(0, MAXIMO);
-    for (const ingreso of proximas) {
-      await N.scheduleNotificationAsync({
-        content: { title: `Tenés una guardia a las ${horaDe(ingreso)}`, body: 'Cuando llegues, abrí la app y tocá «Llegué».' },
-        trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(ingreso.getTime() - ANTES), channelId: 'guardias' }
-      });
+    for (const { date, ...content } of avisosDe(guardias)) {
+      await N.scheduleNotificationAsync({ content, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date, channelId: 'guardias' } });
     }
   }).catch(() => {});
   return turno;

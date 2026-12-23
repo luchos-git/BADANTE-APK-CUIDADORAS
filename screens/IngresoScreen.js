@@ -1,6 +1,7 @@
 // explicación del archivo: entrada a la app. Primera vez: código de la agencia + PIN nuevo. Celular ya registrado: solo el PIN.
 import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import Ayuda from '../components/Ayuda';
 import { Marco } from '../components/Pantalla';
 import { Boton, Campo, Tarjeta, Texto, Titulo } from '../components/ui';
 import { colores, espacio } from '../components/tema';
@@ -66,6 +67,9 @@ export default function IngresoScreen() {
         {primeraVez ? <Campo etiqueta="Repetí el PIN" valor={repetido} alCambiar={(t) => setRepetido(soloNumeros(t))} teclado="number-pad" secreto /> : null}
         {error ? <Texto estilo={{ color: colores.rojo, marginBottom: espacio(12) }}>{error}</Texto> : null}
         <Boton texto={ocupado ? 'Entrando…' : 'Entrar'} grande desactivado={ocupado} alTocar={entrar} />
+        <Ayuda estilo={{ marginTop: espacio(14), marginBottom: 0 }}>{primeraVez
+          ? 'El código sirve una sola vez y para un solo celular. Si no lo tenés o no funciona, pedile otro a la agencia.'
+          : 'Es el PIN que elegiste la primera vez. La agencia no lo conoce.'}</Ayuda>
         {registrado ? (
           <Boton texto={conCodigo ? 'Volver a entrar con el PIN' : 'Me olvidé el PIN: tengo un código nuevo'} variante="claro" desactivado={ocupado}
             alTocar={() => { setConCodigo(!conCodigo); setError(''); setPin(''); setRepetido(''); }} estilo={{ marginTop: espacio(14) }} />

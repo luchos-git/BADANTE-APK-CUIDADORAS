@@ -1,6 +1,6 @@
-# Lo que falta en el servidor para los fichajes
+# Lo que necesita el servidor para los fichajes
 
-Explicación del archivo: qué espera esta app del backend (carpeta `badante-admin/backend`). Todavía no está hecho.
+Explicación del archivo: qué espera esta app del backend (carpeta `badante-admin/backend`). Está hecho y probado en la PC; falta publicarlo en Render.
 
 1. **Tabla `fichajes`**: `id` (CHAR 36, clave), `id_cuidador`, `id_guardia`, `tipo` (entrada/salida), `momento` (hora del celular), `recibido` (hora del servidor), `ubicacion`, `latitud`, `longitud`, `precision_m`, `simulada`. Única por `id_guardia` + `tipo`.
 2. **`POST /api/cuidadora/v1/fichajes`** (con llave y consentimiento):

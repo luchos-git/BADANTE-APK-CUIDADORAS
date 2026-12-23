@@ -2,6 +2,7 @@
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from './TextoBase';
+import PagoGuardia from './PagoGuardia';
 import { Texto } from './ui';
 import { colores, espacio, fuenteTitulo, letra } from './tema';
 import { aFecha, diaLargo, estadoGuardia, horario, horasDe, horasTexto } from '../services/calculos.js';
@@ -20,6 +21,7 @@ export default function TarjetaGuardia({ guardia: g, alTocar, children }) {
       <Texto negrita estilo={{ marginTop: 6, fontSize: letra(17) }}>{g.paciente || 'Paciente a confirmar'}</Texto>
       <Texto>{[g.direccion, g.localidad_paciente || g.localidad].filter(Boolean).join(', ') || 'Dirección a confirmar'}</Texto>
       <Texto chico>{horasTexto(horasDe(g))}</Texto>
+      <PagoGuardia guardia={g} />
     </>
   );
   return (

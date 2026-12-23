@@ -58,7 +58,8 @@ export const MODOS = [
   { valor: 'claro', texto: 'Claro (fondo celeste)' },
   { valor: 'oscuro', texto: 'Oscuro (fondo negro, cansa menos de noche)' }
 ];
-const POR_DEFECTO = { tamanio: 'grande', modo: 'claro' };
+export const AYUDAS = [{ valor: 'si', texto: 'Mostrar' }, { valor: 'no', texto: 'Ocultar' }];
+const POR_DEFECTO = { tamanio: 'grande', modo: 'claro', ayudas: 'si' };
 const CLAVE = 'cuidadoras.vista';
 
 // Guardado en el celular (en la web, en el navegador). Se lee al abrir la app, antes de dibujar nada.
@@ -79,7 +80,8 @@ function leerPreferencias() {
     const p = guardado ? JSON.parse(guardado) : {};
     return {
       tamanio: TAMANIOS.some((t) => t.valor === p.tamanio) ? p.tamanio : POR_DEFECTO.tamanio,
-      modo: MODOS.some((m) => m.valor === p.modo) ? p.modo : POR_DEFECTO.modo
+      modo: MODOS.some((m) => m.valor === p.modo) ? p.modo : POR_DEFECTO.modo,
+      ayudas: p.ayudas === 'no' ? 'no' : 'si'
     };
   } catch {
     return { ...POR_DEFECTO };

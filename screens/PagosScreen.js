@@ -1,13 +1,16 @@
-// explicación del archivo: pagos que recibió la cuidadora, con el total de cada mes
+// explicación del archivo: guardias con el pago pendiente y pagos que recibió la cuidadora, con el total de cada mes
 import React from 'react';
+import Ayuda from '../components/Ayuda';
 import Pantalla from '../components/Pantalla';
 import { Fila, Tarjeta, Texto, Titulo, Vacio } from '../components/ui';
+import TarjetaGuardia from '../components/TarjetaGuardia';
 import { espacio, letra } from '../components/tema';
 import { useSesion } from '../context/SesionContext';
-import { MESES, dinero, fechaCorta, horasTexto } from '../services/calculos.js';
+import { MESES, dinero, fechaCorta, horasTexto, pagosPendientes, textoMedio } from '../services/calculos.js';
 
-export default function PagosScreen() {
-  const { pagos } = useSesion();
+export default function PagosScreen({ navigation }) {
+  const { pagos, guardias, fichajes } = useSesion();
+  const pendientes = pagosPendientes(guardias, fichajes);
   const meses = [];
   for (const p of pagos) {
     const mes = String(p.fecha).slice(0, 7);
@@ -18,6 +21,16 @@ export default function PagosScreen() {
   return (
     <Pantalla>
       <Titulo>Mis pagos</Titulo>
+      <Ayuda estilo={{ marginTop: 0 }}>Cuando termina una guardia queda pendiente. Cuando la agencia registra el pago, pasa a la lista de pagos con el día, el medio y quién lo hizo. Un pago puede juntar varias guardias.</Ayuda>
+      {pendientes.lista.length ? (
+        <>
+          <Fila estilo={{ marginBottom: espacio(10) }}>
+            <Texto negrita estilo={{ fontSize: letra(18) }}>Pendientes</Texto>
+            <Texto negrita estilo={{ fontSize: letra(18) }}>{dinero(pendientes.importe)}</Texto>
+          </Fila>
+          {pendientes.lista.map((g) => <TarjetaGuardia key={g.id} guardia={g} alTocar={() => navigation.navigate('Guardia', { id: g.id })} />)}
+        </>
+      ) : null}
       {meses.map((m) => (
         <React.Fragment key={m.mes}>
           <Fila estilo={{ marginBottom: espacio(10) }}>
@@ -30,7 +43,8 @@ export default function PagosScreen() {
                 <Texto negrita estilo={{ fontSize: letra(18) }}>{dinero(p.monto)}</Texto>
                 <Texto>{fechaCorta(p.fecha)}</Texto>
               </Fila>
-              <Texto>{[p.medio, Number(p.horas) ? horasTexto(p.horas) : null].filter(Boolean).join(' · ')}</Texto>
+              <Texto>{[textoMedio(p.medio), Number(p.horas) ? horasTexto(p.horas) : null].filter(Boolean).join(' · ')}</Texto>
+              {p.pagado_por ? <Texto>Pagó {p.pagado_por}</Texto> : null}
               {p.periodo_desde ? <Texto chico>Del {fechaCorta(p.periodo_desde)} al {fechaCorta(p.periodo_hasta)}</Texto> : null}
               {p.concepto ? <Texto chico>{p.concepto}</Texto> : null}
             </Tarjeta>
